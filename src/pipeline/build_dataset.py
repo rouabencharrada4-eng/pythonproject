@@ -12,7 +12,7 @@ which needs to filter to BENIGN-only traffic itself (see note below).
 import argparse
 
 from pipeline.balance import compute_class_weights
-from pipeline.clean import clean_dataframe, load_and_concat_csvs
+from pipeline.clean import clean_dataframe, load_and_concat_csvs, normalize_labels
 from pipeline.config import (
     CICIDS_LABEL_COL,
     CICIDS_PROCESSED_DIR,
@@ -36,8 +36,12 @@ def run(dataset_key: str) -> None:
 
     print(f"[*] Loading raw CSVs from {raw_dir} ...")
     df = load_and_concat_csvs(raw_dir, label_col)
+    if "Index" in df.columns:
+        df = df.drop(columns=["Index"])
+        print("[*] Dropped 'Index' column (row id, not a real feature)")
     print(f"[*] Loaded {len(df)} rows, {len(df.columns)} columns")
 
+    df = normalize_labels(df, label_col)
     df = clean_dataframe(df, label_col)
 
     train, val, test = stratified_split(df, label_col)

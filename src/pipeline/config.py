@@ -28,4 +28,4 @@ TEST_FRAC = 0.15
 
 # CIC-IDS2017 label column has a leading space in the original CSVs
 CICIDS_LABEL_COL = "Label"
-PHISHING_LABEL_COL = "Result"
+PHISHING_LABEL_COL = "class"

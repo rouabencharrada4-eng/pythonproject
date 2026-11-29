@@ -3,6 +3,7 @@
   "Nettoyage : suppression des doublons, des valeurs manquantes ou
   infinies et des colonnes constantes."
 """
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -32,6 +33,28 @@ def load_and_concat_csvs(csv_dir: Path, label_col: str) -> pd.DataFrame:
             f"Available columns: {list(combined.columns)[:10]}..."
         )
     return combined
+
+
+def normalize_labels(df: pd.DataFrame, label_col: str) -> pd.DataFrame:
+    """Fix a known CIC-IDS2017 encoding bug: the three 'Web Attack' labels
+    contain a corrupted separator character (mojibake from the original
+    CSV's encoding, made worse by our latin1 read). Harmless for training,
+    but ugly in reports/dashboards, so normalize to a clean '-' separator.
+    No-op on datasets without this label pattern (e.g. phishing).
+    """
+    def _clean(label):
+        label = str(label).strip()
+        m = re.match(r"^Web Attack.*(Brute Force|XSS|Sql Injection)$", label, re.IGNORECASE)
+        if m:
+            attack_type = m.group(1)
+            if attack_type.lower() == "sql injection":
+                attack_type = "SQL Injection"
+            return f"Web Attack - {attack_type}"
+        return label
+
+    df = df.copy()
+    df[label_col] = df[label_col].apply(_clean)
+    return df
 
 
 def clean_dataframe(df: pd.DataFrame, label_col: str) -> pd.DataFrame:
