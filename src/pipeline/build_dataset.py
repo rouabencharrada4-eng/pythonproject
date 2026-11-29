@@ -9,6 +9,8 @@ scaled) under data/processed/<dataset>/, plus a train_raw.csv kept
 unscaled/unencoded for reference and for the Autoencoder notebook,
 which needs to filter to BENIGN-only traffic itself (see note below).
 """
+import json
+import joblib
 import argparse
 
 from pipeline.balance import compute_class_weights
@@ -59,6 +61,14 @@ def run(dataset_key: str) -> None:
     train.to_csv(out_dir / "train.csv", index=False)
     val.to_csv(out_dir / "val.csv", index=False)
     test.to_csv(out_dir / "test.csv", index=False)
+        # Persist the fitted encoder/scaler so notebooks and the future API can
+    # decode predictions and scale new/live traffic identically, instead of
+    # re-fitting (which would silently produce a different mapping).
+    joblib.dump(encoder, out_dir / "label_encoder.joblib")
+    joblib.dump(scaler, out_dir / "scaler.joblib")
+    label_map = {int(i): cls for i, cls in enumerate(encoder.classes_)}
+    with open(out_dir / "label_classes.json", "w", encoding="utf-8") as f:
+        json.dump(label_map, f, indent=2, ensure_ascii=False)
 
     weights = compute_class_weights(train, label_col)
     print(f"[*] Class weights (for model class_weight= param): {weights}")

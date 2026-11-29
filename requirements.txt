@@ -1,4 +1,8 @@
 pandas>=2.2,<3.0
+pytz
 scikit-learn
 imbalanced-learn
 kaggle
+xgboost
+matplotlib
+joblib
