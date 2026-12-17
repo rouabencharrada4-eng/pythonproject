@@ -12,3 +12,5 @@ kaggle.json
 
 # Jupyter
 .ipynb_checkpoints/
+
+data/*.csv
