@@ -38,7 +38,22 @@ The most important feature was `url_punct_char_count`. Benign pages had a median
 Soft voting and stacking of Logistic Regression, Random Forest and XGBoost reached accuracy between 0.939 and 0.943, no better than XGBoost alone (0.944). The differences are within the noise of a 4,000-sample test set, so XGBoost was kept as the final model for its simplicity and speed.
 
 ## 7. Unsupervised learning
-(Paste the results here: KMeans agreement and adjusted Rand index, Isolation Forest accuracy, and your PCA plot description. I'll help you write this part.)
+Labels were ignored during training. Features were log-transformed (to reduce the effect of extreme outliers) and standardized.
+
+**KMeans (2 clusters).**
+
+| | Cluster 0 | Cluster 1 |
+|---|---|---|
+| Benign | 1,660 | 8,338 |
+| Phishing | 5,842 | 4,157 |
+
+Cluster 0 is mostly phishing (78%) and cluster 1 is mostly benign (67%). Agreement with the true labels was 0.709 and the adjusted Rand index was 0.175. The clusters therefore capture some real structure (well above the 0.5 expected by chance), but they match the true classes only loosely. Benign pages were grouped more reliably (83% in the benign-dominated cluster) than phishing pages (58%).
+
+**PCA.** The first two principal components explain 39.7% and 6.9% of the variance (46.6% in total), so a 2D projection shows only part of the structure of the 40 features.
+
+**Isolation Forest.** Treating detected anomalies as phishing gave 0.53 accuracy and 0.53 precision and recall for both classes, which is close to random guessing. This is expected: anomaly detection assumes the target class is rare, whereas phishing pages make up half of this dataset and are not clearly outliers.
+
+**Comparison.** Supervised XGBoost reached 0.944 accuracy, compared with 0.709 for KMeans and 0.53 for Isolation Forest. The labels provide information that the features alone do not make obvious, so supervised learning is clearly the better approach for this task.
 
 ## 8. Limitations
 - The model classifies pages from their HTML features only. It does not check raw URLs or emails.
@@ -47,6 +62,6 @@ Soft voting and stacking of Logistic Regression, Random Forest and XGBoost reach
 - Pages made with the same phishing kit can be very similar across the train and test sets, so real-world performance may be lower than reported.
 
 ## 9. Conclusion
-XGBoost on the 40 HTML features detects phishing pages with about 94% accuracy and recall. Ensembles gave no meaningful gain, and unsupervised methods were clearly weaker than supervised learning.
+XGBoost on the 40 HTML features detects phishing pages with about 94% accuracy and recall. Ensembles gave no meaningful gain over XGBoost, and unsupervised methods were much weaker (KMeans 71% agreement with the labels, Isolation Forest about chance level).
 
 ## 10. How to reproduce
