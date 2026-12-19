@@ -6,3 +6,5 @@ kaggle
 xgboost
 matplotlib
 joblib
+jupyter
+ipykernel
